@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dynamic Attendance Planner</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #4e73df, #1cc88a);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .container {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 20px;
+            width: 420px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: fadeIn 0.8s ease forwards;
+            transform: scale(0.9);
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            transform: scale(1.05);
+            box-shadow: 0 0 8px white;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 10px;
+            border: none;
+            background: white;
+            color: #1cc88a;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .result {
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: 0.5s;
+            font-size: 14px;
+        }
+
+        .result.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #00ffcc;
+        }
+
+        .danger {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Attendance Planner</h2>
+
+    <input type="number" id="totalConducted" placeholder="Total Conducted So Far">
+    <input type="number" id="present" placeholder="Present So Far">
+    <input type="number" id="totalUniversity" placeholder="Total Semester Periods">
+    <input type="number" id="periodsPerWeek" placeholder="Periods Per Week">
+    <input type="number" id="targetPercent" placeholder="Target Attendance % (e.g., 75, 80, 85)">
+
+    <button onclick="calculate()">Calculate</button>
+
+    <div class="result" id="output"></div>
+</div>
+
+<script>
+
+function calculate() {
+
+    let totalConducted = parseFloat(document.getElementById("totalConducted").value);
+    let present = parseFloat(document.getElementById("present").value);
+    let totalUniversity = parseFloat(document.getElementById("totalUniversity").value);
+    let periodsPerWeek = parseFloat(document.getElementById("periodsPerWeek").value);
+    let targetPercent = parseFloat(document.getElementById("targetPercent").value);
+
+    if (!totalConducted || !present || !totalUniversity || !periodsPerWeek || !targetPercent) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    let absentSoFar = totalConducted - present;
+    let currentPercent = (present / totalConducted) * 100;
+
+    let maxTotalAbsent = totalUniversity * ((100 - targetPercent) / 100);
+    let remainingAbsentAllowed = maxTotalAbsent - absentSoFar;
+
+    let expectedFinalPresent = totalUniversity - maxTotalAbsent;
+    let expectedFinalPercent = (expectedFinalPresent / totalUniversity) * 100;
+
+    let output = document.getElementById("output");
+
+    if (remainingAbsentAllowed <= 0) {
+        output.innerHTML = `
+            Current Attendance: <span class="highlight">${currentPercent.toFixed(2)}%</span><br><br>
+            <span class="danger">⚠ You cannot miss any more periods to maintain ${targetPercent}%.</span><br><br>
+            Expected Final Attendance: <span class="highlight">${currentPercent.toFixed(2)}%</span>
+        `;
+    } else {
+
+        let perWeekAllowed = remainingAbsentAllowed / (totalUniversity / periodsPerWeek);
+
+        output.innerHTML = `
+            Current Attendance: <span class="highlight">${currentPercent.toFixed(2)}%</span><br><br>
+
+            📊 You can still miss 
+            <span class="highlight">${Math.floor(remainingAbsentAllowed)}</span> total periods 
+            and still maintain ${targetPercent}%.<br><br>
+
+            📅 On average, you can miss about 
+            <span class="highlight">${perWeekAllowed.toFixed(2)}</span> periods per week.<br><br>
+
+            🎯 Expected Final Attendance: 
+            <span class="highlight">${expectedFinalPercent.toFixed(2)}%</span>
+        `;
+    }
+
+    output.classList.add("show");
+}
+
+</script>
+
+</body>
+</html>
